@@ -1,0 +1,39 @@
+@use 'sass:math';
+
+@function fluid($max: 48, $min: 16){
+    $maxViewPortWidth: 1400;
+    $minViewPortWidth: 360;
+
+    $maxSize: math.div($max, 16);
+    $minSize: math.div($min, 16);
+    $maxWidth: math.div($maxViewPortWidth, 16);
+    $minWidth: math.div($minViewPortWidth, 16);
+
+    $slope: math.div(($maxSize - $minSize), ($maxWidth - $minWidth));
+    $yAxisIntersection: -$minWidth * $slope + $minSize;
+
+    @return clamp(
+        #{$minSize * 1rem},
+        #{$yAxisIntersection * 1rem} + #{$slope * 100vw},
+        #{$maxSize * 1rem}
+    );
+}
+
+@function convert_to_rem($pixel){
+    @if math.is-unitless($pixel){
+        @return math.div($pixel, 16) + rem;
+    }@else{
+        @error 'Разрешено передавать только числа'
+    }
+}
+
+@function adoptive-value($currentPixel, $minElementVal, $minScreen, $maxScreen){
+    @if math.is-unitless($currentPixel){
+        $currentPixelRem: math.div($currentPixel, 16) * 1rem;
+        $minElementRem: math.div($minElementVal, 16) * 1rem;
+        $minScreenRem: math.div($minScreen, 16) * 1rem;
+        @return calc(#{$minElementRem} + ($currentPixel - $minElementVal) * ((100vw - #{$minScreenRem}) / ($maxScreen - $minScreen)));
+    }@else{
+        @error 'Разрешено передавать только числа';
+    }
+}
